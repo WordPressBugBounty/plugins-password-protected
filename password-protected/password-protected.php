@@ -3,7 +3,7 @@
 Plugin Name: Password Protected
 Plugin URI: https://passwordprotectedwp.com/
 Description: A very simple way to quickly password protect your WordPress site with a single password. Please note: This plugin does not restrict access to uploaded files and images and does not work with some caching setups.
-Version: 2.8.6
+Version: 2.8.7
 Author: Password Protected
 Text Domain: password-protected
 Domain Path: /languages
@@ -49,7 +49,7 @@ $Password_Protected = new Password_Protected();
 
 class Password_Protected {
 
-	var $version 	   = '2.8.6';
+	var $version 	   = '2.8.7';
 	var $admin   	   = null;
 	var $errors  	   = null;
 	var $admin_caching = null;
@@ -116,7 +116,7 @@ class Password_Protected {
 
 		include_once dirname( __FILE__ ) . '/admin/class-pp-all-captcha-tabs.php';
 		Password_Protected_Free_allCaptchas::getInstance();
-
+        do_action( 'password_protected__loaded' );
 	}
 	
 	/**

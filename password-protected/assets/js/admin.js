@@ -298,44 +298,60 @@ function hide_recaptcha_v3_fields( $ ) {
 }
 
 function password_protected_set_menu_location() {
-    let current_url = window.location.href;
-    let url = new URL( current_url );
-    let searchParams = url.searchParams;
-    let page, tab;
-    page = searchParams.get( 'page' );
-    tab = searchParams.get( 'tab' );
-    
-    if ( 'password-protected' === page ) {
-        switch ( tab ) {
-            case 'content-protection':
-                password_protected_activate_deactivate_menus( 3 )
-                break;
-            case 'manage_passwords':
-                password_protected_activate_deactivate_menus( 4 )
-                break;
-            case 'logs':
-                password_protected_activate_deactivate_menus( 5 )
-                break;
-            case 'protected-screen':
-                password_protected_activate_deactivate_menus( 6 )
-                break;
-            case 'request-password':
-                password_protected_activate_deactivate_menus( 7 )
-                break;
-            case 'general':
-            case null:
-                password_protected_activate_deactivate_menus( 2 )
-                break;
-            default:
-                password_protected_activate_deactivate_menus( 0 )
-                break;
-        }
+    let url = new URL( window.location.href );
+
+    if ( 'password-protected' !== url.searchParams.get( 'page' ) ) {
+        return;
     }
+
+    const sidebarTabs = [
+        'general',
+        'manage_passwords',
+        'content-protection',
+        'logs',
+        'protected-screen',
+        'request-password',
+    ];
+
+    const activeTab = url.searchParams.get( 'tab' ) || 'general';
+
+    if ( ! sidebarTabs.includes( activeTab ) ) {
+        return;
+    }
+
+    password_protected_activate_sidebar_menu( activeTab );
 }
 
-function password_protected_activate_deactivate_menus( $index ) {
-    jQuery( '#toplevel_page_password-protected > ul > li' ).removeClass( 'current' );
-    jQuery( `#toplevel_page_password-protected > ul > li:nth-child( ${ $index } )` ).addClass( 'current' );
+function password_protected_activate_sidebar_menu( activeTab ) {
+    const $items = jQuery( '#toplevel_page_password-protected > ul > li' );
+
+    $items.removeClass( 'current' );
+
+    $items.each( function() {
+        const href = jQuery( this ).find( 'a' ).first().attr( 'href' );
+
+        if ( ! href ) {
+            return;
+        }
+
+        let linkUrl;
+
+        try {
+            linkUrl = new URL( href, window.location.origin );
+        } catch ( e ) {
+            return;
+        }
+
+        if ( 'password-protected' !== linkUrl.searchParams.get( 'page' ) ) {
+            return;
+        }
+
+        const linkTab = linkUrl.searchParams.get( 'tab' ) || 'general';
+
+        if ( linkTab === activeTab ) {
+            jQuery( this ).addClass( 'current' );
+        }
+    } );
 }
 
 jQuery( function( $ ) {

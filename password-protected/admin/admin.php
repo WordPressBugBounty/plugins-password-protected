@@ -17,6 +17,7 @@ class Password_Protected_Admin {
 		add_action( 'admin_init', array( $this, 'password_protected_settings' ), 15 );
 		add_action( 'admin_init', array( $this, 'add_privacy_policy' ) );
 		add_action( 'admin_menu', array( $this, 'admin_menu' ) );
+		add_filter( 'submenu_file', array( $this, 'sync_sidebar_submenu_with_tab' ), 10, 2 );
 		add_action( 'password_protected_subtab_password-protected-page-description_content', array( $this, 'password_protected_page_description_tab' ) );
 		add_action( 'password_protected_help_tabs', array( $this, 'help_tabs' ), 5 );
 		add_action( 'admin_notices', array( $this, 'password_protected_admin_notices' ) );
@@ -267,6 +268,53 @@ class Password_Protected_Admin {
 				array( $this, 'password_protected_features_page' )
 			);
 		}
+	}
+
+	/**
+	 * Highlight the sidebar item that matches the active settings tab.
+	 *
+	 * @param string $submenu_file The submenu file.
+	 * @param string $parent_file  The parent menu file.
+	 * @return string
+	 */
+	public function sync_sidebar_submenu_with_tab( $submenu_file, $parent_file ) {
+		if ( 'password-protected' !== $parent_file ) {
+			return $submenu_file;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Tab navigation only affects menu highlight.
+		if ( ! isset( $_GET['page'] ) || 'password-protected' !== sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) {
+			return $submenu_file;
+		}
+
+		$sidebar_slugs = array(
+			'general',
+			'manage_passwords',
+			'content-protection',
+			'logs',
+			'protected-screen',
+			'request-password',
+		);
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Tab navigation only affects menu highlight.
+		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general';
+
+		if ( ! in_array( $tab, $sidebar_slugs, true ) ) {
+			// In-app tabs only (e.g. Advanced, Security) — do not mark any sidebar submenu as current.
+			return 'password-protected-inapp-only';
+		}
+
+		if ( 'general' === $tab ) {
+			return 'password-protected';
+		}
+
+		return add_query_arg(
+			array(
+				'page' => 'password-protected',
+				'tab'  => $tab,
+			),
+			admin_url( 'admin.php' )
+		);
 	}
 
 	/**
