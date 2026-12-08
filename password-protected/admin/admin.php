@@ -92,21 +92,6 @@ class Password_Protected_Admin {
     }
 
     public function register_help_tabs( $tabs ) {
-
-        $tabs['help'] = array(
-            'title' => __( 'Help', 'password-protected' ),
-            'slug'  => 'help',
-            'icon'  => 'dashicons-editor-help',
-        );
-
-        if ( apply_filters( 'password_protected_show_banner', true ) ) {
-            $tabs['getpro'] = array(
-                'title' => __( 'Get Pro', 'password-protected' ),
-                'slug'  => 'getpro',
-                'icon'  => 'dashicons-superhero-alt',
-            );
-        }
-
         return $tabs;
     }
 
@@ -130,8 +115,21 @@ class Password_Protected_Admin {
 
 		if ( 'settings_page_password-protected' === $hook || 'toplevel_page_password-protected' === $hook ) {
 			// Local system font stack — no external font requests (G07-001).
-			wp_enqueue_style( 'password-protected-page-script', PASSWORD_PROTECTED_URL . 'assets/css/admin.css', array(), $Password_Protected->version );
-			wp_enqueue_script( 'password-protected-admin-script', PASSWORD_PROTECTED_URL . 'assets/js/admin.js', array( 'jquery' ), $Password_Protected->version, true );
+			$admin_css = PASSWORD_PROTECTED_DIR . 'assets/css/admin.css';
+			$admin_js  = PASSWORD_PROTECTED_DIR . 'assets/js/admin.js';
+			wp_enqueue_style(
+				'password-protected-page-script',
+				PASSWORD_PROTECTED_URL . 'assets/css/admin.css',
+				array(),
+				(string) ( file_exists( $admin_css ) ? filemtime( $admin_css ) : $Password_Protected->version )
+			);
+			wp_enqueue_script(
+				'password-protected-admin-script',
+				PASSWORD_PROTECTED_URL . 'assets/js/admin.js',
+				array( 'jquery' ),
+				(string) ( file_exists( $admin_js ) ? filemtime( $admin_js ) : $Password_Protected->version ),
+				true
+			);
 			wp_localize_script(
 				'password-protected-admin-script',
 				'passwordProtectedAdminObject',
@@ -175,11 +173,14 @@ class Password_Protected_Admin {
 	}
 
 	public function init() {
-
+		// Get Pro Now is an external submenu URL; keep legacy slug redirect for old bookmarks.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Admin submenu redirect.
 		if ( isset( $_GET['page'] ) && 'password-protected-get-pro' === sanitize_text_field( wp_unslash( $_GET['page'] ) ) ) {
+			$redirect_url = class_exists( 'PP_Promo_Registry', false )
+				? PP_Promo_Registry::URL_SUBMENU_GET_PRO
+				: 'https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=in-plugin&utm_campaign=upgrade&utm_content=get-pro_menu-button';
 			// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- External marketing URL.
-			wp_redirect( 'https://passwordprotectedwp.com/pricing/?utm_source=Plugin&utm_medium=Submenu' );
+			wp_redirect( $redirect_url );
 			exit;
 		}
 	}
@@ -216,13 +217,18 @@ class Password_Protected_Admin {
 			)
 		);
 
+		$menu_icon = 'dashicons-lock';
+		if ( function_exists( 'wp_is_valid_icon_name' ) && wp_is_valid_icon_name( 'core-admin/lock' ) ) {
+			$menu_icon = 'core-admin/lock';
+		}
+
 		add_menu_page(
 			'Password Protected',
 			'Password Protected',
 			'manage_options',
 			'password-protected',
 			array( $this, 'pp_admin_menu_page_callback' ),
-			'dashicons-lock',
+			$menu_icon,
 			99
 		);
 
@@ -259,15 +265,41 @@ class Password_Protected_Admin {
         }
 
 		if ( apply_filters( 'password_protected_show_banner', true ) ) {
+			$get_pro_url = class_exists( 'PP_Promo_Registry', false )
+				? PP_Promo_Registry::URL_SUBMENU_GET_PRO
+				: 'https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=in-plugin&utm_campaign=upgrade&utm_content=get-pro_menu-button';
+
+			// External URL as slug so hover shows the real pricing+UTM link and WP treats it as outbound.
 			add_submenu_page(
 				'password-protected',
 				__( 'Get Pro Now', 'password-protected' ),
 				__( '⭐ Get Pro Now', 'password-protected' ),
 				'manage_options',
-				'password-protected-get-pro',
-				array( $this, 'password_protected_features_page' )
+				$get_pro_url,
+				null
 			);
+
+			add_action( 'admin_footer', array( $this, 'get_pro_submenu_open_new_tab' ) );
 		}
+	}
+
+	/**
+	 * Open the Get Pro Now submenu link in a new tab.
+	 *
+	 * @return void
+	 */
+	public function get_pro_submenu_open_new_tab() {
+		?>
+		<script>
+		(function () {
+			var links = document.querySelectorAll( '#toplevel_page_password-protected .wp-submenu a[href*="passwordprotectedwp.com/pricing"]' );
+			for ( var i = 0; i < links.length; i++ ) {
+				links[ i ].setAttribute( 'target', '_blank' );
+				links[ i ].setAttribute( 'rel', 'noopener noreferrer' );
+			}
+		})();
+		</script>
+		<?php
 	}
 
 	/**
@@ -287,34 +319,26 @@ class Password_Protected_Admin {
 			return $submenu_file;
 		}
 
-		$sidebar_slugs = array(
-			'general',
-			'manage_passwords',
-			'content-protection',
-			'logs',
-			'protected-screen',
-			'request-password',
-		);
-
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Tab navigation only affects menu highlight.
 		$tab = isset( $_GET['tab'] ) ? sanitize_text_field( wp_unslash( $_GET['tab'] ) ) : 'general';
 
-		if ( ! in_array( $tab, $sidebar_slugs, true ) ) {
-			// In-app tabs only (e.g. Advanced, Security) — do not mark any sidebar submenu as current.
-			return 'password-protected-inapp-only';
+		// Sidebar only has General, Logs, and Get Pro Now.
+		if ( 'logs' === $tab ) {
+			return add_query_arg(
+				array(
+					'page' => 'password-protected',
+					'tab'  => 'logs',
+				),
+				admin_url( 'admin.php' )
+			);
 		}
 
 		if ( 'general' === $tab ) {
 			return 'password-protected';
 		}
 
-		return add_query_arg(
-			array(
-				'page' => 'password-protected',
-				'tab'  => $tab,
-			),
-			admin_url( 'admin.php' )
-		);
+		// Other in-app tabs — do not mark any sidebar submenu as current.
+		return 'password-protected-inapp-only';
 	}
 
 	/**
@@ -370,51 +394,62 @@ class Password_Protected_Admin {
 				}
 			);
 		}
+		// Sidebar stays visible with Pro; only Try Pro / Get Pro upsells follow show_banner.
+		$show_banner  = (bool) apply_filters( 'password_protected_show_banner', true );
+		$show_sidebar = $show_banner || class_exists( 'PP_Marketing_Sidebar', false );
 		?>
         <div class="wrap">
-            <?php if ( ! apply_filters( 'password_protected_show_banner', true ) ) : ?>
-            <div style="display: block;">
-            <?php else : ?>
-            <div class="wrap-row">
-            <?php endif; ?>
-                <?php if ( ! apply_filters( 'password_protected_show_banner', true ) ) : ?>
-                <div style="width: 100%;">
-                <?php else : ?>
-                <div class="wrap-col-70">
-                <?php endif; ?>
-					<?php settings_errors(); ?>
+			<?php
+			/*
+			 * Anchor for wp-admin/js/common.js notice relocation.
+			 * Without .wp-header-end, WP inserts notices after the first .wrap h1/h2 —
+			 * which on promo screens is the feature title inside a flex row (broken layout).
+			 */
+			?>
+			<h1 class="screen-reader-text"><?php echo esc_html( get_admin_page_title() ); ?></h1>
+			<hr class="wp-header-end" />
+			<?php
+			// Deduplicate settings notices (same code/message can be registered twice).
+			$pp_settings_errors = get_settings_errors();
+			$pp_seen_errors     = array();
+			global $wp_settings_errors;
+			$wp_settings_errors = array();
+			foreach ( $pp_settings_errors as $pp_error ) {
+				$pp_key = ( isset( $pp_error['code'] ) ? $pp_error['code'] : '' ) . '|' . ( isset( $pp_error['message'] ) ? $pp_error['message'] : '' );
+				if ( isset( $pp_seen_errors[ $pp_key ] ) ) {
+					continue;
+				}
+				$pp_seen_errors[ $pp_key ] = true;
+				$wp_settings_errors[]      = $pp_error;
+			}
+			settings_errors();
+			?>
 
-                    <div class="pp-wrapper">
-
-                        <div class="pp-nav-wrapper">
-							<?php foreach( $this->setting_tabs as $index => $setting_tab ) : ?>
-                                <div class="pp-nav-tab <?php echo ( $tab === $setting_tab['slug'] ) ? 'pp-nav-tab-active' : ''; ?> <?php echo ( 'getpro' === $setting_tab['slug'] ) ? 'pp-pro-tab' : ''; ?>">
-                                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=password-protected&tab=' . $setting_tab['slug'] ) ); ?>" class="get-pro-txt">
-										<?php if ( 'getpro' === $setting_tab['slug'] ) : ?>
-											<span class="pp-get-pro-tab-icon">
-												<img src="<?php echo esc_url( PASSWORD_PROTECTED_URL . 'assets/images/pro-tab-icon.png' ); ?>" alt="" class="pro-tab-icon">
-											</span>
-
-										<?php elseif ( filter_var( $setting_tab['icon'], FILTER_VALIDATE_URL ) ) : ?>
-
-											<span>
-												<img src="<?php echo esc_url( $setting_tab['icon'] ); ?>" alt="">
-											</span>
-
-										<?php else : ?>
-
-											<span class="dashicons <?php echo esc_attr( $setting_tab['icon'] ); ?>"></span>
-
-										<?php endif; ?>
-
-										<?php echo esc_html( $setting_tab['title'] ); ?>
-                                    </a>
-                                </div>
-							<?php endforeach; ?>
+            <div class="pp-wrapper">
+                <div class="pp-nav-wrapper">
+					<?php foreach ( $this->setting_tabs as $index => $setting_tab ) : ?>
+						<?php if ( ! empty( $setting_tab['hide_from_nav'] ) ) : ?>
+							<?php continue; ?>
+						<?php endif; ?>
+                        <div class="pp-nav-tab <?php echo ( $tab === $setting_tab['slug'] ) ? 'pp-nav-tab-active' : ''; ?>">
+                            <a href="<?php echo esc_url( admin_url( 'admin.php?page=password-protected&tab=' . $setting_tab['slug'] ) ); ?>" class="get-pro-txt">
+								<?php if ( filter_var( $setting_tab['icon'], FILTER_VALIDATE_URL ) ) : ?>
+									<span>
+										<img src="<?php echo esc_url( $setting_tab['icon'] ); ?>" alt="">
+									</span>
+								<?php else : ?>
+									<span class="dashicons <?php echo esc_attr( $setting_tab['icon'] ); ?>"></span>
+								<?php endif; ?>
+								<?php echo esc_html( $setting_tab['title'] ); ?>
+                            </a>
                         </div>
+					<?php endforeach; ?>
+                </div>
 
+                <div class="<?php echo $show_sidebar ? 'pp-body-row wrap-row' : 'pp-body-row'; ?>">
+                    <div class="<?php echo $show_sidebar ? 'wrap-col-70' : ''; ?>" style="<?php echo $show_sidebar ? '' : 'width:100%;'; ?>">
                         <div class="pp-content-wrapper">
-							<?php if ( isset( $this->setting_tabs[ $tab ] ) && isset( $this->setting_tabs[ $tab ]['sub-tabs'] ) && ! empty( $this->setting_tabs[ $tab ]['sub-tabs'] ) ) : ?>
+							<?php if ( isset( $this->setting_tabs[ $tab ]['sub-tabs'] ) && ! empty( $this->setting_tabs[ $tab ]['sub-tabs'] ) ) : ?>
                                 <div class="pp-sub-tabs-wrapper">
                                     <div class="pp-subtabs-links">
 										<?php if ( empty( $subtab ) ) { ?>
@@ -435,26 +470,17 @@ class Password_Protected_Admin {
                             </div>
                         </div>
                     </div>
-                </div>
 
-	            <?php if ( ! apply_filters( 'password_protected_show_banner', true ) ) : ?>
-                <div style="display:none;">
-                <?php else : ?>
-                <div id="pp-sidebar" class="wrap-col-25">
-                <?php endif; ?>
-					<?php
-					// phpcs:disable WordPress.Security.NonceVerification.Recommended
-					$_tab = '';
-					if ( isset( $_GET['tab'] ) ) {
-						$_tab = sanitize_text_field( wp_unslash( $_GET['tab'] ) );
-					}
-					// phpcs:enable
-					if ( 'getpro' !== $_tab ) :
-						do_settings_sections( 'password-protected-try-pro' );
-						// do_settings_sections( 'password-protected-login-designer' );
-						do_action('password_protected_sidebar');
-					endif;
-					?>
+					<?php if ( $show_sidebar ) : ?>
+                    <div id="pp-sidebar" class="wrap-col-25">
+						<?php
+						if ( $show_banner ) {
+							do_settings_sections( 'password-protected-try-pro' );
+						}
+						do_action( 'password_protected_sidebar' );
+						?>
+                    </div>
+					<?php endif; ?>
                 </div>
             </div>
         </div>
@@ -490,6 +516,9 @@ class Password_Protected_Admin {
 				echo '<form method="post" action="options.php">';
 				settings_fields( 'password-protected' );
 				do_settings_sections( 'password-protected' );
+				if ( class_exists( 'PP_Marketing' ) ) {
+					PP_Marketing::render_general_redirect_pro_row();
+				}
 				submit_button();
 				echo '</form>';
 				break;
@@ -503,7 +532,11 @@ class Password_Protected_Admin {
 				break;
 
 			case 'getpro':
-				$this->password_protected_features_page();
+				if ( class_exists( 'PP_Promo_Screen' ) ) {
+					PP_Promo_Screen::render_get_pro_banner();
+				} else {
+					$this->password_protected_features_page();
+				}
 				break;
 
 			case $tab:
@@ -528,13 +561,12 @@ class Password_Protected_Admin {
 	 */
 	public function add_help_tabs() {
 
-		global $wp_version;
-
-		if ( version_compare( $wp_version, '3.3', '<' ) ) {
-			return 1;
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return;
 		}
 
-		do_action( 'password_protected_help_tabs', get_current_screen() );
+		do_action( 'password_protected_help_tabs', $screen );
 
 	}
 
@@ -738,13 +770,20 @@ class Password_Protected_Admin {
 			if ( empty( $val['new'] ) ) {
 				return $old_val;
 			} elseif ( empty( $val['confirm'] ) ) {
-				add_settings_error( 'password_protected_password', 'password_protected_password', __( 'New password not saved. When setting a new password please enter it in both fields.', 'password-protected' ) );
+				$this->add_password_settings_error(
+					__( 'New password not saved. When setting a new password please enter it in both fields.', 'password-protected' )
+				);
 				return $old_val;
 			} elseif ( $val['new'] != $val['confirm'] ) {
-				add_settings_error( 'password_protected_password', 'password_protected_password', __( 'New password not saved. Password fields did not match.', 'password-protected' ) );
+				$this->add_password_settings_error(
+					__( 'New password not saved. Password fields did not match.', 'password-protected' )
+				);
 				return $old_val;
 			} elseif ( $val['new'] == $val['confirm'] ) {
-				add_settings_error( 'password_protected_password', 'password_protected_password', __( 'New password saved.', 'password-protected' ), 'updated' );
+				$this->add_password_settings_error(
+					__( 'New password saved.', 'password-protected' ),
+					'updated'
+				);
 				return $val['new'];
 			}
 			return get_option( 'password_protected_password' );
@@ -753,6 +792,26 @@ class Password_Protected_Admin {
 
 		return $val;
 
+	}
+
+	/**
+	 * Register a password-field settings notice once per request.
+	 *
+	 * sanitize_option can run more than once when the same option is updated
+	 * twice in options.php; without this guard the success/error message repeats.
+	 *
+	 * @param string $message Notice text.
+	 * @param string $type    Notice type (error|updated|success).
+	 * @return void
+	 */
+	private function add_password_settings_error( $message, $type = 'error' ) {
+		foreach ( get_settings_errors( 'password_protected_password' ) as $error ) {
+			if ( isset( $error['code'] ) && 'password_protected_password' === $error['code'] ) {
+				return;
+			}
+		}
+
+		add_settings_error( 'password_protected_password', 'password_protected_password', $message, $type );
 	}
 
 	/**
@@ -979,7 +1038,7 @@ class Password_Protected_Admin {
             <p>'
 		     . esc_html__( 'Password protect your web site. Users will be asked to enter a password to view the site.', 'password-protected' )
 		     . '<br />'
-		     . esc_html__( 'For more information about Password Protected settings, view the "Help" tab at the top of this page.', 'password-protected' )
+		     . esc_html__( 'For more information about Password Protected settings, visit the "Help Center" from Quick Access.', 'password-protected' )
 		     . '</p>
         </div>';
 	}
@@ -988,6 +1047,10 @@ class Password_Protected_Admin {
 	 * Render the Password Protected sidebar content.
 	 */
 	public function password_protected_sidebar_content() {
+		if ( class_exists( 'PP_Marketing_Sidebar' ) ) {
+			return;
+		}
+
 		$image_url = PASSWORD_PROTECTED_URL . 'assets/images/';
 		echo '<div class="pp-sidebar-widget">
             <div class="pp-container">

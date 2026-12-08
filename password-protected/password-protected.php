@@ -3,7 +3,7 @@
 Plugin Name: Password Protected
 Plugin URI: https://passwordprotectedwp.com/
 Description: A very simple way to quickly password protect your WordPress site with a single password. Please note: This plugin does not restrict access to uploaded files and images and does not work with some caching setups.
-Version: 2.8.7
+Version: 2.8.8
 Author: Password Protected
 Text Domain: password-protected
 Domain Path: /languages
@@ -49,7 +49,7 @@ $Password_Protected = new Password_Protected();
 
 class Password_Protected {
 
-	var $version 	   = '2.8.7';
+	var $version 	   = '2.8.8';
 	var $admin   	   = null;
 	var $errors  	   = null;
 	var $admin_caching = null;
@@ -106,6 +106,10 @@ class Password_Protected {
 			$this->admin_caching = new Password_Protected_Admin_Caching( $this );
 			$this->admin         = new Password_Protected_Admin();
 
+			require_once PASSWORD_PROTECTED_DIR . 'admin/marketing/class-pp-marketing.php';
+			// Defer until init so __() in promo registry does not load translations too early (WP 6.7+).
+			// Sidebar loads even when Pro sets password_protected_show_banner false.
+			add_action( 'init', array( 'PP_Marketing', 'init' ), 20 );
 
 		}
 		include_once dirname( __FILE__ ) . '/admin/class-recaptcha.php';
@@ -373,7 +377,9 @@ class Password_Protected {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_REQUEST['password-protected'] ) && 'logout' === sanitize_text_field( wp_unslash( $_REQUEST['password-protected'] ) ) ) {
 
-			if ( ! isset( $_REQUEST['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ), 'password_protected_logout' ) ) {
+			// Allow ?password-protected=logout without a nonce so cache docs / manual logout URLs work.
+			// When a nonce is present it must still be valid (logout shortcode / toolbar links).
+			if ( isset( $_REQUEST['_wpnonce'] ) && ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ), 'password_protected_logout' ) ) {
 				$this->safe_redirect( home_url( '/' ) );
 				exit;
 			}
@@ -383,7 +389,10 @@ class Password_Protected {
 			if ( isset( $_REQUEST['redirect_to'] ) ) {
 				$redirect_to = remove_query_arg( 'password-protected', esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ), array( 'http', 'https' ) ) );
 			} else {
-				$redirect_to = home_url( '/' );
+				$redirect_to = remove_query_arg( 'password-protected' );
+				if ( empty( $redirect_to ) ) {
+					$redirect_to = home_url( '/' );
+				}
 			}
 
 			$this->safe_redirect( $redirect_to );

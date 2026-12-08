@@ -306,11 +306,15 @@ function password_protected_set_menu_location() {
 
     const sidebarTabs = [
         'general',
+        'advanced',
+        'security',
         'manage_passwords',
         'content-protection',
+        'integrations',
         'logs',
         'protected-screen',
         'request-password',
+        'getpro',
     ];
 
     const activeTab = url.searchParams.get( 'tab' ) || 'general';

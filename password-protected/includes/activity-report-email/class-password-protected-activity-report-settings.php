@@ -292,12 +292,69 @@ if ( ! class_exists( 'Password_protected_Activity_Report_Settings' ) ) {
 
 		public static function get_browser() {
 			// phpcs:disable WordPress.Security.NonceVerification.Missing
-			if ( isset( $_POST['password_protected_user_agent'] ) ) {
-				return sanitize_text_field( wp_unslash( $_POST['password_protected_user_agent'] ) );
+			if ( ! empty( $_POST['password_protected_user_agent'] ) ) {
+				$from_post = sanitize_text_field( wp_unslash( $_POST['password_protected_user_agent'] ) );
+				if ( '' !== $from_post && 'UNKNOWN' !== $from_post ) {
+					return $from_post;
+				}
 			}
 			// phpcs:enable
 
+			// Fallback when JS detect did not fill the hidden field (common on failed attempts).
+			if ( ! empty( $_SERVER['HTTP_USER_AGENT'] ) ) {
+				$ua = sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) );
+				$parsed = self::parse_browser_from_ua( $ua );
+				if ( '' !== $parsed ) {
+					return $parsed;
+				}
+			}
+
 			return 'UNKNOWN';
+		}
+
+		/**
+		 * Lightweight UA → browser label for activity logs.
+		 *
+		 * @param string $ua User-Agent string.
+		 * @return string
+		 */
+		private static function parse_browser_from_ua( $ua ) {
+			$ua_l = strtolower( $ua );
+			$name = 'Unknown';
+
+			if ( false !== strpos( $ua_l, 'edg/' ) || false !== strpos( $ua_l, 'edge/' ) ) {
+				$name = 'Edge';
+			} elseif ( false !== strpos( $ua_l, 'opr/' ) || false !== strpos( $ua_l, 'opera' ) ) {
+				$name = 'Opera';
+			} elseif ( false !== strpos( $ua_l, 'chrome/' ) && false === strpos( $ua_l, 'edg/' ) ) {
+				$name = 'Chrome';
+			} elseif ( false !== strpos( $ua_l, 'safari/' ) && false === strpos( $ua_l, 'chrome/' ) ) {
+				$name = 'Safari';
+			} elseif ( false !== strpos( $ua_l, 'firefox/' ) ) {
+				$name = 'Firefox';
+			}
+
+			$os = 'Unknown';
+			if ( false !== strpos( $ua_l, 'windows' ) ) {
+				$os = 'Windows';
+			} elseif ( false !== strpos( $ua_l, 'android' ) ) {
+				$os = 'Android';
+			} elseif ( false !== strpos( $ua_l, 'iphone' ) || false !== strpos( $ua_l, 'ipad' ) ) {
+				$os = 'iOS';
+			} elseif ( false !== strpos( $ua_l, 'mac os' ) || false !== strpos( $ua_l, 'macintosh' ) ) {
+				$os = 'macOS';
+			} elseif ( false !== strpos( $ua_l, 'linux' ) ) {
+				$os = 'Linux';
+			}
+
+			$device = 'desktop';
+			if ( false !== strpos( $ua_l, 'mobile' ) || false !== strpos( $ua_l, 'android' ) || false !== strpos( $ua_l, 'iphone' ) ) {
+				$device = 'mobile';
+			} elseif ( false !== strpos( $ua_l, 'ipad' ) || false !== strpos( $ua_l, 'tablet' ) ) {
+				$device = 'tablet';
+			}
+
+			return trim( $name . ' ' . $os . ' ' . $device );
 		}
 
 		public static function is_activity_report_enabled() {

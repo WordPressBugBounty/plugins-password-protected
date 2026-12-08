@@ -270,48 +270,55 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
 .pp-wrapper {
     margin-top: 15px;
     width: 100%;
-    border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
-    background: #fff;
+    background: transparent;
 }
 
 .pp-nav-wrapper {
     width: 100%;
-    background: #efeff0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px;
+    background: transparent;
 }
 
 .pp-nav-tab {
     border-top-left-radius: 7px;
     border-top-right-radius: 7px;
     display: inline-block;
-    border-right: 1px solid #d9dce3;
-    background: #f6f6f6;
-    margin-bottom: 5px;
+    border: 1px solid #e2e4e7;
+    background: #f6f7f7;
+    margin: 0;
 }
 
 .pp-nav-tab a {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     color: #707578;
     text-decoration: none;
-    padding: 8px 14px;
+    padding: 11px 16px;
     display: block;
-    line-height: 32px;
+    line-height: 1.25;
+    white-space: nowrap;
 }
 
 .pp-nav-tab span {
-    line-height: 32px;
-    display: inline-block;
-    font-size: 21px;
-    font-weight: 600;
+    display: none;
 }
 
 .pp-nav-tab-active {
     background: #fff;
+    border-color: #8076ff;
+    border-top-width: 3px;
+    border-bottom-color: #fff;
+    position: relative;
+    z-index: 1;
+    margin-bottom: -1px;
 }
 
 .pp-nav-tab-active a {
     color: #8076ff;
+    padding-top: 8px;
 }
 
 .pp-nav-tab:hover {
@@ -328,28 +335,36 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
 
 .pp-sub-tabs-wrapper {
     background: #fff;
-    border-bottom: 1px solid #f7f8fa;
+    border-bottom: 1px solid #e2e4e7;
+    margin: -28px -32px 0;
+    padding: 10px 20px 0;
 }
 
 .pp-sub-tabs-wrapper .pp-subtabs-links {
-    border-bottom: 3px solid #f7f8fa;
+    border-bottom: 1px solid #e2e4e7;
     position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
 }
 
 .pp-subtabs-links a {
-    line-height: 45px;
+    line-height: 1.25;
     text-decoration: none;
-    font-weight: 600;
-    color: #707578;
+    font-weight: 500;
+    color: #50575e;
     font-size: 14px;
-    padding: 0 15px;
-    height: calc( 100% - 1px );
+    padding: 10px 14px;
+    height: auto;
     display: inline-block;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
 }
 
 .pp-subtabs-links a.active {
-    border-bottom: 3px solid #8076ff;
+    border-bottom: 2px solid #8076ff;
     color: #8076ff;
+    font-weight: 600;
 }
 
 .pp-subtabs-links a:hover {
@@ -362,18 +377,70 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
 }
 
 .pp-settings-wrapper {
-    width: calc( 100% - 30px );
+    width: 100%;
     background: transparent;
     border-top: none;
 }
 
+/* Restore top gap after sub-tabs eat content-wrapper padding */
+.pp-sub-tabs-wrapper + .pp-settings-wrapper {
+    padding-top: 28px;
+}
+
 .pp-content-wrapper {
-    padding: 20px;
-    box-shadow: 0 0 20px #00000012;
+    padding: 28px 32px 32px;
+    background: #fff;
+    border: 1px solid #e2e4e7;
+    box-shadow: none;
+    box-sizing: border-box;
 }
 
 .pp-content-wrapper:has( input[type="submit"].button.button-primary ) {
     padding-bottom: 0;
+}
+
+/* Save Changes — plugin brand purple */
+.pp-content-wrapper p.submit .button-primary,
+.pp-content-wrapper input[type="submit"].button-primary,
+.allCaptchaTabsTable p.submit .button-primary {
+    background: #8076ff;
+    border-color: #8076ff;
+    color: #fff;
+    text-shadow: none;
+    box-shadow: none;
+    border-radius: 4px;
+    padding: 0 16px;
+    height: 36px;
+    line-height: 34px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pp-content-wrapper p.submit .button-primary:hover,
+.pp-content-wrapper p.submit .button-primary:focus,
+.pp-content-wrapper input[type="submit"].button-primary:hover,
+.pp-content-wrapper input[type="submit"].button-primary:focus,
+.allCaptchaTabsTable p.submit .button-primary:hover,
+.allCaptchaTabsTable p.submit .button-primary:focus {
+    background: #6f64f0;
+    border-color: #6f64f0;
+    color: #fff;
+    box-shadow: none;
+}
+
+.pp-content-wrapper p.submit .button-primary:active,
+.pp-content-wrapper input[type="submit"].button-primary:active,
+.allCaptchaTabsTable p.submit .button-primary:active {
+    background: #5f54e0;
+    border-color: #5f54e0;
+    color: #fff;
+    box-shadow: none;
+}
+
+.pp-content-wrapper p.submit .button-primary:focus,
+.pp-content-wrapper input[type="submit"].button-primary:focus,
+.allCaptchaTabsTable p.submit .button-primary:focus {
+    box-shadow: 0 0 0 1px #fff, 0 0 0 3px #8076ff;
 }
 
 /**
@@ -850,25 +917,10 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
     color: #b3b3b3;
 }
 
-@media screen and ( max-width: 1589px ) {
+@media screen and ( max-width: 1100px ) {
     .pp-nav-tab a {
-        padding: 5px 10px;
-        border-top-left-radius: 12px;
-        border-top-right-radius: 12px;
-    }
-}
-
-@media screen and ( max-width: 1496px ) {
-    .pp-nav-tab a {
-        padding: 8px 8px;
-        font-size: 10px;
-    }
-    .pp-nav-tab a span {
-        font-size: 19px;
-    }
-
-    .pp-nav-tab span {
-        margin-right: 0;
+        padding: 9px 12px;
+        font-size: 12px;
     }
 }
 
@@ -1059,64 +1111,74 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
 }
 
 
-/*captcha css*/
+/*captcha css — Figma: 4 provider cards, Pro cards with purple PRO badge */
 .captcha-setting-field {
     display: flex;
-    gap: 20px;
+    gap: 16px;
     flex-wrap: wrap;
-    margin-top: -10px;
+    margin: 4px 0 8px;
 }
 .captcha-setting-field .captcha-settings-field-radio-wrapper {
-    flex: 0 0 166px;
+    flex: 0 0 auto;
     margin-right: 0;
 }
 .captcha-setting-field input[type=radio] {
     display: none;
 }
-.captcha-setting-field label {
-    width: 140px;
-    height: 110px;
-    padding: 20px;
+.captcha-setting-field label,
+.captcha-setting-field a.captcha-pro-card {
+    box-sizing: border-box;
+    position: relative;
+    display: block;
+    width: 180px;
+    min-height: 170px;
+    padding: 24px 18px 20px;
     text-align: center;
+    text-decoration: none;
     color: #2c3338;
     font-size: 16px;
     font-weight: 600;
+    line-height: 1.3;
     background-color: #fff;
     border-radius: 4px;
     box-shadow: 0 0 0 1px #c3c4c7;
     transition: box-shadow 0.05s;
+    cursor: pointer;
 }
-.captcha-setting-field label.option-hcaptcha:before {
+.captcha-setting-field a.captcha-pro-card:hover,
+.captcha-setting-field a.captcha-pro-card:focus {
+    color: #2c3338;
+    box-shadow: 0 0 0 1px #8076ff;
+}
+.captcha-setting-field label.option-hcaptcha:before,
+.captcha-setting-field a.captcha-pro-card.option-hcaptcha:before {
     background-image: url("../images/h-captcha.svg");
 }
 .captcha-setting-field label.option-recaptcha:before {
     background-image: url("../images/re-captcha.svg");
 }
-.captcha-setting-field label.option-turnstile:before {
+.captcha-setting-field label.option-turnstile:before,
+.captcha-setting-field a.captcha-pro-card.option-turnstile:before {
     background-image: url("../images/cloudflare.svg");
 }
 .captcha-setting-field label.option-none:before {
     background-image: url("../images/none.png");
 }
-.captcha-setting-field label:before {
+.captcha-setting-field label:before,
+.captcha-setting-field a.captcha-pro-card:before {
     content: "";
     display: block;
     width: 100%;
-    height: 80px;
-    margin: 0 0 20px 0;
+    height: 88px;
+    margin: 0 0 18px 0;
     background-position: center center;
     background-repeat: no-repeat;
-    background-size: auto 60px;
+    background-size: auto 68px;
 }
-.captcha-setting-field label.option-turnstile-free:before, .captcha-setting-field label.option-turnstile:before{
-    content: "";
-    display: block;
-    width: 100%;
-    height: 80px;
-    margin: 0 0 20px 0;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: auto 100px;
+.captcha-setting-field label.option-turnstile-free:before,
+.captcha-setting-field label.option-turnstile:before,
+.captcha-setting-field a.captcha-pro-card.option-turnstile:before {
+    background-size: auto 88px;
 }
 .captcha-setting-field input[type=radio]:checked+label:not(.option-hcaptcha-free):not(.option-turnstile-free) {
     box-shadow: 0 0 0 2px #8076ff, 0 2px 4px 0 rgba(0, 0, 0, 0.15);
@@ -1125,27 +1187,67 @@ input#password_protected_remember_me_lifetime, textarea#password_protected_allow
     align-items: flex-start;
     display: inline-flex;
 }
+.captcha-setting-field a.captcha-pro-card .pp-promo-inline-row__badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    margin-left: 0;
+    z-index: 1;
+}
 
 .allCaptchaTabsTable .form-table th {
-    padding: 0px;
-    width: auto;
+    padding: 15px 10px 15px 0;
+    width: 200px;
+    vertical-align: middle;
+    text-align: left;
 }
 
 .turnStileTab .form-table th ,
 .hCaptchaTab .form-table th ,
 .reCaptchaTab .form-table th {
-    padding: 15px 0px;
-    width: 150px;
+    padding: 15px 10px 15px 0;
+    width: 200px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.reCaptchaTab,
+.hCaptchaTab,
+.turnStileTab,
+.noneTab {
+    margin: 8px 0 0;
+    padding: 0;
+    text-align: left;
+}
+
+.reCaptchaTab > h1,
+.hCaptchaTab > h1,
+.turnStileTab > h1 {
+    margin: 16px 0 8px;
+    padding: 0;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.reCaptchaTab .form-table,
+.hCaptchaTab .form-table,
+.turnStileTab .form-table {
+    margin-left: 0;
+    width: 100%;
 }
 
 .enableCaptchaHeading{
-    margin: 0px 10px !important;
+    margin: 0 0 12px !important;
+    padding: 0 !important;
     font-size: 18px !important;
     font-weight: 600 !important;
+    text-align: left;
 }
 
 .allCaptchaTabsTable p.submit {
-    margin: -10px 10px !important;
+    margin: 12px 0 0 !important;
+    text-align: left;
 }
 
 label.option-hcaptcha-free, label.option-turnstile-free {
@@ -1164,10 +1266,6 @@ label.option-hcaptcha-free, label.option-turnstile-free {
     background-image: url("../images/none.png");
 }
 
-.captchaProBadge{
-    margin-left: -40px;
-    margin-top: 5px;
-}
 
 .actionDisable{
   pointer-events: none;
