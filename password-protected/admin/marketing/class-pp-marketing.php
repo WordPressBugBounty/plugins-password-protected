@@ -184,7 +184,7 @@ class PP_Marketing {
 		);
 
 		$getpro = array(
-			'title'         => __( 'Get Pro', 'password-protected' ),
+			'title'         => __( 'Get Premium', 'password-protected' ),
 			'slug'          => 'getpro',
 			'icon'          => 'dashicons-superhero-alt',
 			'hide_from_nav' => true,

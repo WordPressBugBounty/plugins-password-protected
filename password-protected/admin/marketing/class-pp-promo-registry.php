@@ -138,7 +138,7 @@ class PP_Promo_Registry {
 					__( 'Uses and expiry for every password', 'password-protected' ),
 				),
 				'upgrade_url'     => 'https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=in-plugin&utm_campaign=upgrade&utm_content=expiration-usage-limits_upgrade-button',
-				'docs_url'        => 'https://passwordprotectedwp.com/docs/post-and-page-protection/how-to-secure-individual-pages-1593/?utm_source=plugin&utm_medium=in-plugin&utm_campaign=docs&utm_content=expiration-usage-limits_documentation',
+				'docs_url'        => 'https://passwordprotectedwp.com/docs/pro/manage-multiple-websites/?utm_source=plugin&utm_medium=in-plugin&utm_campaign=docs&utm_content=unlimited-passwords_documentation',
 				'type'            => 'promo',
 			),
 			'specific_posts_pages' => array(
@@ -433,24 +433,36 @@ class PP_Promo_Registry {
 			),
 			'getpro'              => array(
 				'id'               => 'getpro',
-				'title'            => __( 'Get Pro', 'password-protected' ),
+				'title'            => __( 'Get Premium', 'password-protected' ),
 				'tab'              => 'getpro',
 				'sub_tab'          => null,
 				'icon'             => 'dashicons-superhero-alt',
-				'heading'          => __( 'More ways to protect your WordPress site, beyond the settings tabs', 'password-protected' ),
+				'heading'          => __( 'More ways to protect and manage access to your WordPress site', 'password-protected' ),
 				'bullets'          => array(),
 				'banner_features'  => array(
 					array(
-						'title'       => __( 'Multisite network protection', 'password-protected' ),
+						'title'       => __( 'Multiple Passwords', 'password-protected' ),
+						'description' => __( 'A separate password for each person or group', 'password-protected' ),
+					),
+					array(
+						'title'       => __( 'Post and page protection', 'password-protected' ),
+						'description' => __( 'Lock any post or page in one click', 'password-protected' ),
+					),
+					array(
+						'title'       => __( 'Multisite support', 'password-protected' ),
 						'description' => __( 'Protect every site on your network', 'password-protected' ),
 					),
 					array(
-						'title'       => __( 'WooCommerce product protection', 'password-protected' ),
+						'title'       => __( 'WooCommerce integrations', 'password-protected' ),
 						'description' => __( 'Sell access to pages and posts', 'password-protected' ),
 					),
 					array(
-						'title'       => __( 'Automatic passwords and bypass links', 'password-protected' ),
-						'description' => __( 'Created for customers after purchase', 'password-protected' ),
+						'title'       => __( 'Unlimited passwords', 'password-protected' ),
+						'description' => __( 'No limit on the number of passwords', 'password-protected' ),
+					),
+					array(
+						'title'       => __( 'Password expiry and usage limits', 'password-protected' ),
+						'description' => __( 'Time-limited access for any password', 'password-protected' ),
 					),
 					array(
 						'title'       => __( 'Multiple form builder support', 'password-protected' ),
@@ -459,10 +471,6 @@ class PP_Promo_Registry {
 					array(
 						'title'       => __( 'Page builder support', 'password-protected' ),
 						'description' => __( 'Elementor, Gutenberg and Beaver Builder', 'password-protected' ),
-					),
-					array(
-						'title'       => __( 'Captcha protection', 'password-protected' ),
-						'description' => __( 'hCaptcha and Cloudflare Turnstile', 'password-protected' ),
 					),
 				),
 				'screenshot_dir'   => '',

@@ -184,7 +184,7 @@ class PP_Promo_Screen {
 			<div class="pp-promo-screen__cta">
 				<a class="pp-promo-btn pp-promo-btn--upgrade" href="<?php echo esc_url( $upgrade ); ?>" target="_blank" rel="noopener noreferrer">
 					<img class="pp-promo-btn__icon" src="<?php echo esc_url( self::icon_url( 'crown' ) ); ?>" alt="" width="18" height="18" aria-hidden="true" />
-					<?php esc_html_e( 'Upgrade to Pro', 'password-protected' ); ?>
+					<?php esc_html_e( 'Get Premium', 'password-protected' ); ?>
 				</a>
 				<?php if ( $docs ) : ?>
 					<a class="pp-promo-btn pp-promo-btn--docs" href="<?php echo esc_url( $docs ); ?>" target="_blank" rel="noopener noreferrer">
@@ -225,16 +225,9 @@ class PP_Promo_Screen {
 
 		$lock = self::getpro_asset_url( 'lock.png' );
 
-		// Figma grid is column-major: left column (0–2) then right column (3–5).
-		$col1 = array();
-		$col2 = array();
-		foreach ( $items as $index => $item ) {
-			if ( $index < 3 ) {
-				$col1[] = $item;
-			} else {
-				$col2[] = $item;
-			}
-		}
+		$tagline = ! empty( $feature['heading'] )
+			? $feature['heading']
+			: __( 'More ways to protect and manage access to your WordPress site', 'password-protected' );
 
 		?>
 		<div class="pp-promo-getpro">
@@ -245,46 +238,31 @@ class PP_Promo_Screen {
 					<div class="pp-promo-getpro__header-text">
 						<div class="pp-promo-getpro__eyebrow">
 							<span><?php esc_html_e( 'Go further with', 'password-protected' ); ?></span>
-							<span class="pp-promo-getpro__pro-tag"><?php esc_html_e( 'PRO', 'password-protected' ); ?></span>
+							<span class="pp-promo-getpro__pro-tag"><?php esc_html_e( 'Premium', 'password-protected' ); ?></span>
 						</div>
 						<p class="pp-promo-getpro__brand"><?php esc_html_e( 'Password Protected', 'password-protected' ); ?></p>
 					</div>
 				</div>
 				<p class="pp-promo-getpro__tagline">
-					<?php esc_html_e( 'More ways to protect your WordPress site, beyond the settings tabs', 'password-protected' ); ?>
+					<?php echo esc_html( $tagline ); ?>
 				</p>
 				<div class="pp-promo-getpro__grid">
-					<div class="pp-promo-getpro__col">
-						<?php foreach ( $col1 as $item ) : ?>
-							<div class="pp-promo-getpro__feature">
-								<span class="pp-promo-getpro__feature-icon">
-									<img src="<?php echo esc_url( $lock ); ?>" alt="" width="18" height="24" aria-hidden="true" />
-								</span>
-								<span class="pp-promo-getpro__feature-text">
-									<span class="pp-promo-getpro__feature-title"><?php echo esc_html( $item['title'] ); ?></span>
-									<span class="pp-promo-getpro__feature-desc"><?php echo esc_html( $item['description'] ); ?></span>
-								</span>
-							</div>
-						<?php endforeach; ?>
-					</div>
-					<div class="pp-promo-getpro__col">
-						<?php foreach ( $col2 as $item ) : ?>
-							<div class="pp-promo-getpro__feature">
-								<span class="pp-promo-getpro__feature-icon">
-									<img src="<?php echo esc_url( $lock ); ?>" alt="" width="18" height="24" aria-hidden="true" />
-								</span>
-								<span class="pp-promo-getpro__feature-text">
-									<span class="pp-promo-getpro__feature-title"><?php echo esc_html( $item['title'] ); ?></span>
-									<span class="pp-promo-getpro__feature-desc"><?php echo esc_html( $item['description'] ); ?></span>
-								</span>
-							</div>
-						<?php endforeach; ?>
-					</div>
+					<?php foreach ( $items as $item ) : ?>
+						<div class="pp-promo-getpro__feature">
+							<span class="pp-promo-getpro__feature-icon">
+								<img src="<?php echo esc_url( $lock ); ?>" alt="" width="18" height="24" aria-hidden="true" />
+							</span>
+							<span class="pp-promo-getpro__feature-text">
+								<span class="pp-promo-getpro__feature-title"><?php echo esc_html( $item['title'] ); ?></span>
+								<span class="pp-promo-getpro__feature-desc"><?php echo esc_html( $item['description'] ); ?></span>
+							</span>
+						</div>
+					<?php endforeach; ?>
 				</div>
 				<div class="pp-promo-getpro__cta">
 					<a class="pp-promo-btn pp-promo-btn--upgrade" href="<?php echo esc_url( $upgrade ); ?>" target="_blank" rel="noopener noreferrer">
 						<img class="pp-promo-btn__icon" src="<?php echo esc_url( self::icon_url( 'crown' ) ); ?>" alt="" width="18" height="18" aria-hidden="true" />
-						<?php esc_html_e( 'Upgrade to Pro', 'password-protected' ); ?>
+						<?php esc_html_e( 'Get Premium', 'password-protected' ); ?>
 					</a>
 				</div>
 			</div>
@@ -312,7 +290,7 @@ class PP_Promo_Screen {
 			<span class="pp-promo-inline-row__bar-text"><?php echo esc_html( $args['placeholder'] ); ?></span>
 			<a class="pp-promo-btn pp-promo-btn--upgrade pp-promo-btn--sm" href="<?php echo esc_url( $args['upgrade_url'] ); ?>" target="_blank" rel="noopener noreferrer">
 				<img class="pp-promo-btn__icon" src="<?php echo esc_url( self::icon_url( 'crown' ) ); ?>" alt="" width="14" height="14" aria-hidden="true" />
-				<?php esc_html_e( 'Upgrade to Pro', 'password-protected' ); ?>
+				<?php esc_html_e( 'Get Premium', 'password-protected' ); ?>
 			</a>
 		</div>
 		<?php if ( $args['description'] ) : ?>
@@ -380,7 +358,7 @@ class PP_Promo_Screen {
 					<div class="pp-promo-inline-row__actions">
 						<a class="pp-promo-btn pp-promo-btn--upgrade pp-promo-btn--sm" href="<?php echo esc_url( $args['upgrade_url'] ); ?>" target="_blank" rel="noopener noreferrer">
 							<img class="pp-promo-btn__icon" src="<?php echo esc_url( self::icon_url( 'crown' ) ); ?>" alt="" width="14" height="14" aria-hidden="true" />
-							<?php esc_html_e( 'Upgrade to Pro', 'password-protected' ); ?>
+							<?php esc_html_e( 'Get Premium', 'password-protected' ); ?>
 						</a>
 						<?php if ( $args['show_docs'] && $args['docs_url'] ) : ?>
 							<a class="pp-promo-btn pp-promo-btn--docs pp-promo-btn--sm" href="<?php echo esc_url( $args['docs_url'] ); ?>" target="_blank" rel="noopener noreferrer">

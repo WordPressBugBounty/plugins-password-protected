@@ -137,7 +137,7 @@ class Password_Protected_Admin {
 					'imageURL'       => PASSWORD_PROTECTED_URL . 'assets/images/',
 					'heading'        => __( "Don't Settle for Limited Password Protection", 'password-protected' ),
 					'description'    => __( 'Upgrade to Business plan and unlock all premium features!', 'password-protected' ),
-					'buttonText'     => __( 'Upgrade to Premium', 'password-protected' ),
+					'buttonText'     => __( 'Get Premium', 'password-protected' ),
 					'showPassword'   => __( 'Show password', 'password-protected' ),
 					'hidePassword'   => __( 'Hide password', 'password-protected' ),
 					'buttonRedirect' => add_query_arg(
@@ -272,8 +272,8 @@ class Password_Protected_Admin {
 			// External URL as slug so hover shows the real pricing+UTM link and WP treats it as outbound.
 			add_submenu_page(
 				'password-protected',
-				__( 'Get Pro Now', 'password-protected' ),
-				__( '⭐ Get Pro Now', 'password-protected' ),
+				__( 'Get Premium', 'password-protected' ),
+				__( '⭐ Get Premium', 'password-protected' ),
 				'manage_options',
 				$get_pro_url,
 				null
@@ -1126,7 +1126,7 @@ class Password_Protected_Admin {
                     </ul>
                 </div>
                 <div class="pp-sidebar-footer">
-                    <a target="_blank" href="https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=side_banner&utm_campaign=plugin">' . esc_html__( 'Upgrade to Premium', 'password-protected' ) . '</a>
+                    <a target="_blank" href="https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=side_banner&utm_campaign=plugin">' . esc_html__( 'Get Premium', 'password-protected' ) . '</a>
                 </div>
             </div>
         </div>';
@@ -1514,7 +1514,7 @@ class Password_Protected_Admin {
                 </div>
                 
                 <div class="pp-banner-footer">
-                    <a target="_blank" href="https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=pro_tab&utm_campaign=plugin">' . esc_html__( 'Upgrade to Premium', 'password-protected' ) . '</a>
+                    <a target="_blank" href="https://passwordprotectedwp.com/pricing/?utm_source=plugin&utm_medium=pro_tab&utm_campaign=plugin">' . esc_html__( 'Get Premium', 'password-protected' ) . '</a>
                 </div>
             </div>
         </div>';

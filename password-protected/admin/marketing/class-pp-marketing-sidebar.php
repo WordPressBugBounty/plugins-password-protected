@@ -93,7 +93,7 @@ class PP_Marketing_Sidebar {
 					<li>
 						<a class="pp-marketing-sidebar__row pp-marketing-sidebar__row--get-pro<?php echo $active_get_pro ? ' is-active' : ''; ?>" href="<?php echo esc_url( $get_pro_url ); ?>">
 							<img class="pp-marketing-sidebar__row-icon" src="<?php echo esc_url( $this->icon_url( 'qa-crown' ) ); ?>" alt="" width="16" height="16" aria-hidden="true" />
-							<span><?php esc_html_e( 'Get Pro', 'password-protected' ); ?></span>
+							<span><?php esc_html_e( 'Get Premium', 'password-protected' ); ?></span>
 						</a>
 					</li>
 				<?php endif; ?>

@@ -3,7 +3,7 @@
 Plugin Name: Password Protected
 Plugin URI: https://passwordprotectedwp.com/
 Description: A very simple way to quickly password protect your WordPress site with a single password. Please note: This plugin does not restrict access to uploaded files and images and does not work with some caching setups.
-Version: 2.8.8
+Version: 2.8.9
 Author: Password Protected
 Text Domain: password-protected
 Domain Path: /languages
@@ -49,7 +49,7 @@ $Password_Protected = new Password_Protected();
 
 class Password_Protected {
 
-	var $version 	   = '2.8.8';
+	var $version 	   = '2.8.9';
 	var $admin   	   = null;
 	var $errors  	   = null;
 	var $admin_caching = null;
@@ -72,6 +72,7 @@ class Password_Protected {
 		add_action( 'init', array( $this, 'maybe_process_logout' ), 1 );
 		add_action( 'init', array( $this, 'maybe_process_login' ), 1 );
 		add_action( 'wp', array( $this, 'disable_feeds' ) );
+		add_action( 'template_redirect', 'pp__maybe_redirect_for_page_cache', -11 );
 		add_action( 'template_redirect', array( $this, 'maybe_show_login' ), -10 );
 		add_filter( 'pre_option_password_protected_status', array( $this, 'allow_feeds' ) );
 		add_filter( 'pre_option_password_protected_status', array( $this, 'allow_administrators' ) );
@@ -83,6 +84,8 @@ class Password_Protected {
 
 		add_action('password_protected_above_password_field', array( $this, 'password_protected_above_password_field' ));
 		add_action('password_protected_below_password_field', array( $this, 'password_protected_below_password_field' ));
+		add_action( 'password_protected_processing_login', array( $this, 'password_protected_processing_login' ), 10 );
+		add_action( 'password_protected_processing_logout', array( $this, 'password_protected_processing_logout' ), 10 );
 
 
 		
@@ -384,6 +387,8 @@ class Password_Protected {
 				exit;
 			}
 
+			do_action( 'password_protected_processing_logout' );
+
 			$this->logout();
 
 			if ( isset( $_REQUEST['redirect_to'] ) ) {
@@ -410,6 +415,8 @@ class Password_Protected {
 
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( $this->is_active() && isset( $_REQUEST['password_protected_pwd'] ) ) {
+
+			do_action( 'password_protected_processing_login' );
 
 			$password_protected_pwd 	= sanitize_text_field( wp_unslash( $_REQUEST['password_protected_pwd'] ) );
 			$default_password         	= get_option( 'password_protected_password' );
@@ -484,14 +491,16 @@ class Password_Protected {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public password login form.
 			$redirect_to = isset( $_REQUEST['redirect_to'] ) ? esc_url_raw( wp_unslash( $_REQUEST['redirect_to'] ) ) : '';
 
-			$redirect_to = apply_filters( 'password_protected_login_redirect', $redirect_to, $requested_password );
+			$redirect_to = apply_filters( 'password_protected_login_redirect', $redirect_to, $requested_password, $password_id );
+
+			$query_args_to_remove = array( 'password-protected', pp__page_cache_query_arg() );
 
 			if ( ! empty( $redirect_to ) ) {
-				$this->safe_redirect( remove_query_arg( 'password-protected', $redirect_to ) );
+				$this->safe_redirect( remove_query_arg( $query_args_to_remove, $redirect_to ) );
 				exit;
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public password login form.
 			} elseif ( isset( $_GET['password_protected_pwd'] ) ) {
-				$this->safe_redirect( remove_query_arg( 'password-protected' ) );
+				$this->safe_redirect( remove_query_arg( $query_args_to_remove ) );
 				exit;
 			} else {
 				$this->safe_redirect( site_url() );
@@ -601,13 +610,9 @@ class Password_Protected {
 			exit();
 
 		} else {
-            global $wp;
-
-			$query_string = isset( $_SERVER['QUERY_STRING'] ) ? sanitize_text_field( wp_unslash( $_SERVER['QUERY_STRING'] ) ) : '';
-			$redirect_to  = add_query_arg( 'password-protected', 'login', home_url( $wp->request . ( $query_string ? '?' . $query_string : '' ) ) );
+			$redirect_to = add_query_arg( 'password-protected', 'login', home_url( '/' ) );
 			$redirect_to = pp__add_dynamic_arg( $redirect_to );
 
-			// URL to redirect back to after login
 			$redirect_to_url = '';
 			if ( isset( $_SERVER['HTTP_HOST'], $_SERVER['REQUEST_URI'] ) ) {
 				$redirect_to_url = esc_url_raw(
@@ -615,9 +620,11 @@ class Password_Protected {
 				);
 			}
 			$redirect_to_url = apply_filters( 'password_protected_login_redirect_url', $redirect_to_url );
-			$redirect_to_url = pp__add_dynamic_arg( $redirect_to_url );
 			if ( ! empty( $redirect_to_url ) ) {
-				$redirect_to = add_query_arg( 'redirect_to', urlencode( $redirect_to_url ), $redirect_to );
+				$redirect_to_url = pp__strip_site_lock_query_args( $redirect_to_url );
+			}
+			if ( ! empty( $redirect_to_url ) ) {
+				$redirect_to = add_query_arg( 'redirect_to', $redirect_to_url, $redirect_to );
 			}
 
 			nocache_headers();
@@ -650,6 +657,46 @@ class Password_Protected {
 		return add_query_arg( 'password-protected', 'login', home_url( $wp->request . ( $query_string ? '?' . $query_string : '' ) ) );
 
 	}
+
+	/**
+	 * Fires while a password-protected login request is being processed.
+	 *
+	 * @return void
+	 */
+	public function password_protected_processing_login() {
+        $this->purge_cache();
+	}
+
+	/**
+	 * Fires while a password-protected logout request is being processed.
+	 *
+	 * @return void
+	 */
+	public function password_protected_processing_logout() {
+        $this->purge_cache();
+	}
+
+    private function purge_cache() {
+        if ( has_action( 'breeze_clear_all_cache' ) ) {
+            do_action( 'breeze_clear_all_cache' );
+        }
+
+        if ( function_exists( 'rocket_clean_domain' ) ) {
+            rocket_clean_domain();
+        }
+
+        if ( defined( 'LSCWP_V' ) ) {
+            do_action( 'litespeed_purge_all' );
+        }
+
+        if ( function_exists( 'w3tc_flush_all' ) ) {
+            w3tc_flush_all();
+        }
+
+        if ( function_exists( 'wp_cache_clear_cache' ) ) {
+            wp_cache_clear_cache();
+        }
+    }
 
 	/**
 	 * Logout

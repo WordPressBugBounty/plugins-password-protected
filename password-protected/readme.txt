@@ -4,7 +4,7 @@ Tags: password protection, maintenance mode, password protect page, password pro
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.8.8
+Stable tag: 2.8.9
 License: GPLv2 or later
 
 Password protect your WordPress site with one password. Control access, whitelist trusted IPs, and monitor password activity.
@@ -417,6 +417,10 @@ For more information about how we handle personal information, please refer to o
 
 
 == Changelog ==
+= 2.8.9 =
+- Fix - Resolved dynamic cookie naming and cache/transient conflicts.
+- Fix - Improved protected-page cache handling to prevent protected content from being improperly cached.
+
 = 2.8.8 =
 - New - Added compliant banners & access to relevant documentation.
 - Improvement - Updated plugin compatibility for WordPress 7.2.
